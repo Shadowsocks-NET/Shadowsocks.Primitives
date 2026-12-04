@@ -1,0 +1,186 @@
+{
+	"tcp": [
+		{
+			"method": "aes-128-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"request": "101112131415161718191a1b1c1d1e1fa479846fd752c959a9981e494dbded4e178f872d906477bead3e242b101b2fe92a2a376b84e3cfba09ba414f91326f4de6e902b3b2a7f1ad1b6f51afb808a14b31c8aa6e5f396026ec0489226011827b16dc130c3e37b06eb8824daed4b3",
+			"requestData": "hello world",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf21a6287956edd08b0896a28f56285af2accba0c6510cf4b50ab76cb467fcabeff019fc3bcf8a28bcc4da14c7ed3fdbf1987baf2bc29625c7033fbafca48ae7b8ea768befa8abe32090b296195c166b6427145b21da6f5e02d3df7fec6348228a47deb039c31d133a06c02a261005a16b27",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "cac2d309c007e59a26c471588327fc03b1eab9fd97e5ae8ff6db83c97c97e99b"
+		},
+		{
+			"method": "aes-192-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"request": "101112131415161718191a1b1c1d1e1f20212223242526273fc7aa4757711e15ddb5d1c63cc0e12df63a26dfe3aefec9a7cf10f0c9105c222e0693bf6229d2b32a20b3c3554ce7f37c53de244592d43308fbccbdfa2ff5b85b9ebf2f18b9b7120ec686de76e215df3d1e296cb41cdb6dca1c3ac14a85",
+			"requestData": "hello world",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7ad84d9acb3ab69a8c43f13229a608c3beb7ef758eec7e4ea79b8649c259472035504f5428ad4a2baeed67d07c0cb1f00cca306a42fdd1ec67ba82fd654128cb7cf1bc87daf27dc1916ead12c0ee9f449bc8f5d034e11460de31427416f1829a6c2c17a5639801704e51d6935eaf7737cf9",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "eb65ec198a81f529c33777cb6a7d9fbefdec928f14d2bf3822ddd2c3e92c0484"
+		},
+		{
+			"method": "aes-256-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"request": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f03b13143fcc8ac83a648b63e01126ccad6bbe1aee48010e13b1abbbfe8e5f4ad5f75ddc5e0357aa85ff557d8393718133ef6e8556b79c2cfa289815846f1999b5f05f537321db5ba16ea76bbba4da6c5cb43c0a1968648d0cc2bc0a92590",
+			"requestData": "hello world",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfad956f868ca2516dd5257e0d3ce574e6bdb7f1797c7b04d91e8339d9815d655edd945bc1938fc48907480baf37df922aedda2ff8682b02a8d5c27db3d0e872362d80d1ae36086a14a814867193cc3441540d1ea593e86bb47800c06c083e02e19ecc5c9fd246b108298f86d232c2771957",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "18dbbb08d230743ca39bd80179d496dcd80febdb71a931ce91a8b0f69ef6bea6"
+		},
+		{
+			"method": "chacha20-ietf-poly1305",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"request": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2fe97d62351e27eca49c300dcf1853f9f743709e5d10cd585b4baf4e06c5b760afef6e43e4f87a68e51f3c1eea1fbbe07bb543045579b5d8e58311d357a42c71b14a2e8df57ab0469c93dcdd9076ea3b7971cc044dd8c4a32120e6a3482362",
+			"requestData": "hello world",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedff7a93949272164982d8a2fc44eb0403487548811897d0676706859c460ae4bffc0c1b00e809bdc4924fd6b9d8f8ccf9b01396b4d6a25658ead8847a826d225b8417bd55b1002f0718f03ca42c0226a2654b921418b8bee1930ac47c7f4c4b523e19e61bb8fdf8eced8e03cee7dda313b75",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "5a98a2d4f6a49a1eaded20e74fcbb4e91723a00d1a0b54c7e69c52a4e9bf9976"
+		},
+		{
+			"method": "xchacha20-ietf-poly1305",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"request": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2fce3be35ff26c9899f0a214e8d82d7a857ad0c223709c5768387333a79afa857a9fd18aa6ff88258ab34080d65dbdb22b958a0a512e9c6caf80a9fd7e3da1309ece2544543656c831d5c920d6c08e18c7c2c785b5312c1bcbc98c8ab8addc",
+			"requestData": "hello world",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf575e565ff577619b33a0dc5d6a830a6a6d7d3d62afa1fcf87301dab0f08b0cb0d85acf285da5707121acb950c71d83316ebfe9db8731c60937912ea3a3541ea487f510699c2441c7aec62738dfc7263c23ceb612c67581a3d7906ed5fdcf39c9106eeec82df452ba458925f56a9ec64c0e",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "3abe099bcdf869df8e62a9c0cc4b7c2fd684690bcce82380a377747798d0b934"
+		},
+		{
+			"method": "2022-blake3-aes-128-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLw==",
+			"address": "[2001:db8::1]:8080",
+			"request": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf813173a2a7a55585672af017b8428484f8346a5363d5069353f2908bf70fe4fb495cca1b32c6603785d4aa59233010b0cea0278cc1323c3f3e37ea0816a237ab52d3d69c903730695a2763a032fb1a10f686ff021799688ee44bd907b855333cc8a74cf259c407137774dc009348bf1cdbf4f7a2f5cf14a290dfe455d2e09f5e77213a1d87aeeb62e3df",
+			"requestData": "initial payloadsecond request payload",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfdfa37dc2fbefcca76212adf2a74df99f80dac9f8ba2e96b7d5811a9d97fd79157fdb56da6e3d20a6fabf0a020579535ba9f6d30094b6c48379de26f7e0ed3810db4bf5365a43cc9dc1ba4851e3405d3aaee184f52573aa542b6c80df9b3b000b59cbe2f549b49ee3a6035616760654480687ac7ecd26e18eabfeaec3455fb847f0222f74774178fc0b0e",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "f55aa4b698c332b2002f84f5e0cfdc4d7bff1cd0b02124054fd7ac55fd3343ef"
+		},
+		{
+			"method": "2022-blake3-aes-256-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+			"address": "[2001:db8::1]:8080",
+			"request": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf71e2ec39511f335b34e5843134b3eacbeab572537a41011b8529dfc8c01c2d5def622d497b76d41505489ecb621d46e8ded94d619cf574bf67ac17e8719a33a4d3b5086f221dc5c707c7e3dd41884f5460723149f6f98e25723910248b5d6426ac64c9b55968ba872abf69a2ec6eeda2d95cbb8fa7edb6da944604fb128685dbf4fa3248ac41fd436111",
+			"requestData": "initial payloadsecond request payload",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf7d363121a3243e2705a1c438a3aad6abb2e6df430750690e5ee17b3b9639035b2470673c799cd97443befbc986530db5b1d8589b8b78d94eb3fd64ab6ee789f1d0e498d16f1ae8cfcb9767f96b59737cdc5085092c6e7caabb571eb34ef154cca850cc7acc8e4e1722a94b352d0473a596849578ecc872ca84435ba5cd952c05509fb2c6e23dd39addf46fda9441a70ca2dceeba9a0413b473b2",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "c55b91c89eaa224a57eee395b74d921393564625e74fea8a695ee7c0a81d8325"
+		},
+		{
+			"method": "2022-blake3-chacha20-poly1305",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+			"address": "[2001:db8::1]:8080",
+			"request": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc38899180329b3f1b1ca3499ef8fab04e8b0ea5d95f11c2846e3871d29645aa11e47e44f875c3e8d2a36718cb410e6acd059dc354d758afa4f4ba17534866e3e229b1cf113cb644bd214d2c8d272a6551fd8e19e85014905c4263fd6a1dfa250f057ba54d9dabbc10db88c56e4b3463c98d5e69c2d214432e9c2370828f9fdacf69a001d0da2bef99324",
+			"requestData": "initial payloadsecond request payload",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfb8e1685a26d34b016a71ab1dce0ff13ff2c4dee7397a8d92197799ab29876d82fae27f8fd18836627fee6b5a199fd649d9663f2e914acf3938390f1c409030c4e0c35f63ca8b1a547fdfed6b09fb9c346bfc734f909cc4378c2ac3f76bcadb54fa068ad60160b8f736e59d93a00363a37c364e587936a741c75814b4283d46adcb8d6ce6887625544ebebff35afc17d2617e44cd00acff3928f8",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "e73d237b44654076eedab3e43cb1cdb02860994cbc752c0846f346bf21f32aa2"
+		},
+		{
+			"method": "2022-blake3-aes-128-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLw==:QUJDREVGR0hJSktMTU5PUA==",
+			"address": "[2001:db8::1]:8080",
+			"request": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf204e275e3657eab773f65ed66cfa09438ce31570eb992e988bf9bf0422e0559522df901285005300560029523e47eb63b6686ba2d011a2db6fcbc9a96f636aea4d5bb11b7e8f4d149469e9d2b9621b117c0ab4d0d0d9f1cca5819db30b9086b0668d88aec98c7ffeff0eb3a0b8e3862862d6c3b9f1d961164a4946d830e4bedde25b134e2799882e16eea2775261d4c286dab1bfb2fd8e79e857",
+			"requestData": "initial payloadsecond request payload",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfa0398f0ccb97c4dc1d481da7e6e8434b65fdffe857b6bc4902f262e40b8fa6a0373ce49ac3e1811d82672e20ce1de4ad96f302c730eec0af76148995865ed0890b0b1e84faac6c3873e59ee525834e4e8f5a4d81e315ae7f3bda59b19aaa971e7a75a57f44555fa47721c0f294a9af27255289d5e14b3b06a5e298fb54d8337158be71376bb1eabef6fa",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "59dd9ae8bf05d883c3cc64262dd622e9a9e53c21d5d6d58877643d4759826cb3"
+		},
+		{
+			"method": "2022-blake3-aes-256-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2A=",
+			"address": "[2001:db8::1]:8080",
+			"request": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebffb851bf3fcc19e9d95ea164ad4559ff4ff5f19511e2fe95b433b543e23c4b0bc16d333e3563fb0f1ac45932819d0c487f90af36ec52be690001c61b4ad99b6651ca57a493b45694f36660bc7baa124ee264f919baed72b72e256dffdd6983c3c74ebaa9067b9a5f31760139709b66a13de59152725bb34ddabb0b99b253493b231a1080f844d11b9ffb2c8da0030770b4c26d5adcd722f33adf4",
+			"requestData": "initial payloadsecond request payload",
+			"response": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe2a4fce1da6c8be92a7988ede3924ad11e123d5d7df0fee07c0f730b8b83e12f09d9b4e8e374d08d599afedebafaa3f4a932bdfa31cb1ae045f48478182b463c9307ba6f14204a60f9374ea6edb0bb0a9432f79b53a9229265cb1004c0f3633e76ec72e995011926e8ee4646728930b91bcae407104ee67cdd36bf465474ae826700918cb41eb12218d978b443ecd2e9f80d5d5cad74dd5f5cef",
+			"responseData": "first response payloadsecond response payload",
+			"messagesSha256": "322c9607454c088fcaddc32a82723c5a29aab5761de63dfc8b307c5dd81b4dbb"
+		}
+	],
+	"udp": [
+		{
+			"method": "aes-128-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"payload": "udp payload",
+			"request": "404142434445464748494a4b4c4d4e4fe99d6e38167d21c26dfb016e358d6e4750b7fa65993717a793890db11cc7619e691488c374bcdcd1e691",
+			"response": "606162636465666768696a6b6c6d6e6f9aad204d9dc601ff236ae35349200b833680f79679b625127264d779069b2fee0ad24889817315bc218e"
+		},
+		{
+			"method": "aes-192-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"payload": "udp payload",
+			"request": "404142434445464748494a4b4c4d4e4f5051525354555657c4a0e47aaeb8a1de9295be721c4910285bfa9685d0d9a5e9c598fd0f19bb57aa344c1c7c6fb1a65c18c7",
+			"response": "606162636465666768696a6b6c6d6e6f707172737475767772af4a5985312ea63a1a5edf12bceed4f1b41a6fcd1389c42adefc2696dc60becf5cf8f6e27d7010699d"
+		},
+		{
+			"method": "aes-256-gcm",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"payload": "udp payload",
+			"request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5fe819172da9a54062eb89bd275836aa126f715b3690b0a288f94ee3fc7cb84ab9f9c6ea2c98cc94fd9159",
+			"response": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f4e7bf48d1ed9cf8034ccfb1f3bf654499e4eb544b15a1e2dd7ba3057592462459dd69980b0834587f13e"
+		},
+		{
+			"method": "chacha20-ietf-poly1305",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"payload": "udp payload",
+			"request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f9382655dd9e4da1efa51441ffb2ff22e8acdd9e1360a98de60d31d3dad19893a3c8380aeab7883664745",
+			"response": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7fc1b0418d614c0539513b9c562f07d63622803351870642cb336792b08af18b0d31fdc49bfcdb010b7293"
+		},
+		{
+			"method": "xchacha20-ietf-poly1305",
+			"secret": "barfoo!",
+			"address": "example.com:443",
+			"payload": "udp payload",
+			"request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f46c08d40ea956f8365c37abeb291abf2a8a677881814b20bbf385212c1c3c6574c1becda732a93396391",
+			"response": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f3990ad5591de9c6e532500d034dcd67a39b2a28d14a3dcbb48be8758a158104d68f3e795adc38a286cac"
+		},
+		{
+			"method": "2022-blake3-aes-128-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLw==",
+			"address": "192.0.2.1:53",
+			"payload": "udp payload",
+			"request": "3031062f60c731ab29b4edbef1d752a3329ffb5ce8c0f373f3b69aa8e0ca3baa6a60eb0f708e53112389fa3110046189c9ab9210a283f7c1ca2cb6c1827fe31174e2",
+			"response": "efa097d2b6db79d0e7ab5f56327aa1c5d3dad57c895c9e1eb2852f7832874e8d76873b426ccab991f94bc74b0e16d256d1c285772e208580d4a951bcad97be801a1c78d4b467944af423"
+		},
+		{
+			"method": "2022-blake3-aes-256-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+			"address": "192.0.2.1:53",
+			"payload": "udp payload",
+			"request": "f0588c3b9957733b05893a5da245b57be15dc7943e381f4d5f8c7156511f985c2c2872a6637f97f5eb4d35a44caee57db3003200e3c4539e5b40af4b22dcf6396078",
+			"response": "c28bed3433bec97ceb1cfd39d646f1fa12967b4b90f41e8eb95aa559c988034da492b82352c9d574b78baa825f873ecd6cd12e8263f63b00c2935bf26daeb03f81035e23e2eeeaa53a48"
+		},
+		{
+			"method": "2022-blake3-chacha20-poly1305",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+			"address": "192.0.2.1:53",
+			"payload": "udp payload",
+			"request": "505152535455565758595a5b5c5d5e5f6061626364656667a88aeb1f30080babc2cf6e83437cdb4a02d06eba7e3aeef46ad64e486bbc1d0029922b87e34110e552d27c1f2294eaf54d6c849e6a03a649bb504fea7c42f751eaad",
+			"response": "707172737475767778797a7b7c7d7e7f8081828384858687048d78deeba279cc170e61235d8de8bdddd78b54c1efebc5c0622ec7430f7df71c08333c0a8b1d4149eceb6f4d8f16cb77b96f358d984d69915af03c4ef5e4ffe76189039e0ce0a41561"
+		},
+		{
+			"method": "2022-blake3-aes-128-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLw==:QUJDREVGR0hJSktMTU5PUA==",
+			"address": "192.0.2.1:53",
+			"payload": "udp payload",
+			"request": "3031062f60c731ab29b4edbef1d752a30db83d88d8cbf9eb8c9b851b16e5e6fdb4988d4b2c624e1d413f37f523fab404a9e5c1f7f3dce908a2c3bd395db63e702399a2c1c0b6c01ef5dc570143099ceb4845",
+			"response": "e49ba3dd407210af37ff3e42522d108a3a362e035b7a823ea1bdd56ee4acc9e8c752c3585fa8d7ff0fc85a53a037f975feea6cabe6182feb9e7aa9089c1a530f8989d768aa0ca3ac90e3"
+		},
+		{
+			"method": "2022-blake3-aes-256-gcm",
+			"secret": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2A=",
+			"address": "192.0.2.1:53",
+			"payload": "udp payload",
+			"request": "f0588c3b9957733b05893a5da245b57b5b6dbb0885e4b1c58cc4aab3fce518449ac608d2fa9e8518a9d0d2300823fb10b05b15e2d710ad1a1f0881fa5bf5e6e947d45fb2c43d885f4c72f3e092fa6abc3914",
+			"response": "36bc79683bb3266c5c487468a71113f10e8a887e13f6fe4fd393a5f929082e43b9ef87bdcc1d5e61ec65fd67bfacef0ffada31e97cf712072b46dde34b775a4edd21b588da8fbfe62f8c"
+		}
+	]
+}

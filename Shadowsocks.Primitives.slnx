@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".github/renovate.json" />
+    <File Path=".github/workflows/CI.yml" />
+    <File Path=".github/workflows/release.yml" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="LICENSE" />
+    <File Path="NuGet.Config" />
+    <File Path="README.md" />
+    <File Path="global.json" />
+    <File Path="icon.png" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Shadowsocks.Crypto/Shadowsocks.Crypto.csproj" />
+    <Project Path="src/Shadowsocks.Protocol/Shadowsocks.Protocol.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Shadowsocks.Tests/Shadowsocks.Tests.csproj" />
+  </Folder>
+</Solution>

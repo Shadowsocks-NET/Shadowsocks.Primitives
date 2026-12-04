@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="CryptoBase" Version="10.0.0" />
+    <PackageVersion Include="TUnit" Version="1.90.3" />
+  </ItemGroup>
+</Project>

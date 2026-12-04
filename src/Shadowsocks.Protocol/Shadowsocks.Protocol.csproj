@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Shadowsocks over TCP and UDP for .NET</Description>
+    <PackageTags>shadowsocks;shadowsocks-2022;sip002;sip022;sip023;proxy</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shadowsocks.Crypto/Shadowsocks.Crypto.csproj" />
+  </ItemGroup>
+
+</Project>

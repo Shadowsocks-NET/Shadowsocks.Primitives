@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Shadowsocks ciphers and key derivation for .NET</Description>
+    <PackageTags>shadowsocks;shadowsocks-2022;aead;blake3;cryptography</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CryptoBase" />
+  </ItemGroup>
+
+</Project>
