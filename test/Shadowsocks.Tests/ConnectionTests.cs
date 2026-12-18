@@ -68,7 +68,7 @@ public sealed class ConnectionTests
 			}
 		}
 
-		await Assert.That(string.Join(' ', clean)).IsEqualTo(string.Join(' ', expected));
+		await Assert.That(clean).IsSequenceEqualTo(expected);
 	}
 
 	// A server that reads on after a short first read would show a probe how much it needs.
@@ -89,7 +89,7 @@ public sealed class ConnectionTests
 
 		await Assert.That(exception?.Error).IsEqualTo(ShadowsocksError.Truncated);
 		await Assert.That((tooShort.Reads, tooShort.Writes.Count, tooShort.Flushes, tooShort.Disposals)).IsEqualTo((1, 0, 0, 0));
-		await Assert.That(Fields<StreamTransport>.Received(rejected).Length).IsEqualTo(0);
+		await Assert.That(Fields<StreamTransport>.Received(rejected)).IsEmpty();
 		await Assert.That(() => decoder.TryDecode(Memory<byte>.Empty, out _, out _)).ThrowsExactly<ObjectDisposedException>();
 		await Assert.That(await accepted.ReadAsync(buffer, default)).IsEqualTo(4);
 		await Assert.That(accepted.Destination).IsEqualTo(Destination);
@@ -107,7 +107,7 @@ public sealed class ConnectionTests
 		byte[] buffer = new byte[100];
 
 		await Assert.That(await connection.ReadAsync(buffer, default)).IsEqualTo(11);
-		await Assert.That(buffer.AsSpan(0, 11).SequenceEqual("firstsecond"u8)).IsTrue();
+		await Assert.That(buffer.AsMemory(0, 11)).IsSequenceEqualTo("firstsecond"u8.ToArray());
 		await Assert.That(stream.Reads).IsEqualTo(1);
 
 		for (int i = 0; i < 2; ++i)
@@ -153,7 +153,7 @@ public sealed class ConnectionTests
 		await serverEnd.Output.WriteAsync(bytes.AsMemory(0, bytes.Length - 1));
 		ValueTask<int> read = client.ReadAsync(buffer, cancellation.Token);
 		await cancellation.CancelAsync();
-		await Assert.That(async () => await read).Throws<OperationCanceledException>();
+		await Assert.That(read.AsTask()).Throws<OperationCanceledException>();
 
 		await serverEnd.Output.WriteAsync(bytes.AsMemory(bytes.Length - 1));
 		await Assert.That(await client.ReadAsync(buffer.AsMemory(0, 1), default)).IsEqualTo(1);
@@ -161,7 +161,7 @@ public sealed class ConnectionTests
 		// The rest is at hand.
 		await Assert.That(async () => await client.ReadAsync(buffer, cancellation.Token)).Throws<OperationCanceledException>();
 		await Assert.That(await client.ReadAsync(buffer.AsMemory(1), default)).IsEqualTo(3);
-		await Assert.That(buffer.AsSpan().SequenceEqual("data"u8)).IsTrue();
+		await Assert.That(buffer).IsSequenceEqualTo("data"u8.ToArray());
 	}
 
 	[Test]
@@ -181,7 +181,7 @@ public sealed class ConnectionTests
 		// The stream may still read the memory, so it is not in the pool.
 		_ = MemoryMarshal.TryGetArray(stream.LastWritten, out ArraySegment<byte> written);
 		bool isReturned = Enumerable.Range(0, 100).Any(_ => ArrayPool<byte>.Shared.Rent(written.Array?.Length ?? 0) == written.Array);
-		Exception? failure = await Assert.That(async () => await write).Throws<Exception>();
+		Exception? failure = await Assert.That(write).Throws<Exception>();
 		IOException? later = await Assert.That(async () => await connection.WriteAsync(new byte[1], true, default)).ThrowsExactly<IOException>();
 
 		await Assert.That(isReturned).IsFalse();
@@ -202,9 +202,9 @@ public sealed class ConnectionTests
 		ValueTask<int> read = connection.ReadAsync(new byte[10], default);
 
 		await Assert.That((stream.Reads, stream.EmptyReads)).IsEqualTo((1, 2));
-		await Assert.That(Fields<StreamTransport>.Received(connection).Length).IsEqualTo(0);
+		await Assert.That(Fields<StreamTransport>.Received(connection)).IsEmpty();
 		await stream.DisposeAsync();
-		await Assert.That(async () => await read).ThrowsExactly<ObjectDisposedException>();
+		await Assert.That(read.AsTask()).ThrowsExactly<ObjectDisposedException>();
 	}
 
 	// Closing does not end a read of a stream, which may still write to the buffer.
@@ -221,10 +221,10 @@ public sealed class ConnectionTests
 		ValueTask<int> read = connection.ReadAsync(new byte[10], default);
 		connection.CloseReading();
 
-		await Assert.That(Fields<StreamTransport>.Received(connection).Length).IsGreaterThan(0);
+		await Assert.That(Fields<StreamTransport>.Received(connection)).IsNotEmpty();
 		await stream.DisposeAsync();
-		await Assert.That(async () => await read).ThrowsExactly<ObjectDisposedException>();
-		await Assert.That(Fields<StreamTransport>.Received(connection).Length).IsEqualTo(0);
+		await Assert.That(read.AsTask()).ThrowsExactly<ObjectDisposedException>();
+		await Assert.That(Fields<StreamTransport>.Received(connection)).IsEmpty();
 		await Assert.That(async () => await connection.ReadAsync(new byte[10], default)).ThrowsExactly<ObjectDisposedException>();
 	}
 

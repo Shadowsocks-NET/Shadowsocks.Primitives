@@ -37,9 +37,24 @@ public sealed class KeyTests
 	{
 		string psk = TestPeers.CreatePsk(method);
 
-		await Assert.That(ShadowsocksKey.Create(method.Name, psk).Method).IsEqualTo(method);
-		await Assert.That(CatchName(() => ShadowsocksKey.FromPsk(method, psk))).IsEqualTo(method.IsAead2022 ? null : nameof(ArgumentException));
-		await Assert.That(CatchName(() => ShadowsocksKey.FromPassword(method, "password"))).IsEqualTo(method.Category is ShadowsocksMethodCategory.Aead ? null : nameof(ArgumentException));
+		using ShadowsocksKey key = ShadowsocksKey.Create(method.Name, psk);
+		await Assert.That(key.Method).IsEqualTo(method);
+
+		await CheckFactory(() => ShadowsocksKey.FromPsk(method, psk), method.IsAead2022);
+		await CheckFactory(() => ShadowsocksKey.FromPassword(method, "password"), method.Category is ShadowsocksMethodCategory.Aead);
+
+		async Task CheckFactory(Func<ShadowsocksKey> create, bool supported)
+		{
+			if (supported)
+			{
+				using ShadowsocksKey created = create();
+				await Assert.That(created.Method).IsEqualTo(method);
+			}
+			else
+			{
+				await Assert.That(create).ThrowsExactly<ArgumentException>();
+			}
+		}
 	}
 
 	[Test]
@@ -83,11 +98,11 @@ public sealed class KeyTests
 		byte[][] chain = [.. key.IdentityKeys.Append(key).Select(k => GetBytes(k))];
 		AesCipher? block = GetBlock(key);
 
-		await Assert.That(string.Join(':', chain.Select(Convert.ToBase64String))).IsEqualTo(string.Join(':', psks));
+		await Assert.That(chain.Select(Convert.ToBase64String)).IsSequenceEqualTo(psks);
 		await Assert.That(key.IdentityHash.ToString("x32")).IsEqualTo("a6a492965517a830cb75fdb713465aa4");
 
 		key.Dispose();
-		await Assert.That(chain.All(bytes => !bytes.ContainsAnyExcept((byte)0))).IsTrue();
+		await Assert.That(chain).All(bytes => !bytes.ContainsAnyExcept((byte)0));
 		await Assert.That(() => block?.EncryptBlock(new byte[16], new byte[16])).ThrowsExactly<ObjectDisposedException>();
 	}
 
@@ -115,16 +130,28 @@ public sealed class KeyTests
 			(nameof(key.PeekPacket), isChaCha, () => key.PeekPacket(packet))
 		];
 
-		foreach ((string name, bool isSupported, Action run) in operations)
-		{
-			await Assert.That(CatchName(run)).IsEqualTo(isSupported ? null : nameof(InvalidOperationException)).Because(name);
-		}
-
+		await CheckOperations(disposed: false);
 		key.Dispose();
+		await CheckOperations(disposed: true);
 
-		foreach ((string name, bool isSupported, Action run) in operations)
+		async Task CheckOperations(bool disposed)
 		{
-			await Assert.That(CatchName(run)).IsEqualTo(isSupported ? typeof(ShadowsocksKey).FullName : nameof(InvalidOperationException)).Because(name);
+			foreach ((string name, bool supported, Action run) in operations)
+			{
+				if (!supported)
+				{
+					await Assert.That(run).ThrowsExactly<InvalidOperationException>().Because(name);
+				}
+				else if (disposed)
+				{
+					ObjectDisposedException? exception = await Assert.That(run).ThrowsExactly<ObjectDisposedException>().Because(name);
+					await Assert.That(exception?.ObjectName).IsEqualTo(typeof(ShadowsocksKey).FullName).Because(name);
+				}
+				else
+				{
+					await Assert.That(run).ThrowsNothing().Because(name);
+				}
+			}
 		}
 	}
 
@@ -154,8 +181,8 @@ public sealed class KeyTests
 		key.Dispose();
 
 		await Assert.That(Convert.ToHexString(first, 0, 24)).IsNotEqualTo(Convert.ToHexString(second, 0, 24));
-		await Assert.That(ciphers.Length).IsEqualTo(1);
-		await Assert.That(() => ciphers[0].Encrypt(new byte[24], [], new byte[16])).ThrowsExactly<ObjectDisposedException>();
+		AeadCipher cipher = await Assert.That(ciphers).HasSingleItem();
+		await Assert.That(() => cipher.Encrypt(new byte[24], [], new byte[16])).ThrowsExactly<ObjectDisposedException>();
 	}
 
 	// The cipher sees only what follows the nonce, which is written or read before.
@@ -187,7 +214,7 @@ public sealed class KeyTests
 
 		int[] wrong = await Task.WhenAll(Enumerable.Range(0, threads).Select(_ => Task.Factory.StartNew(CountWrong, TaskCreationOptions.LongRunning)));
 
-		await Assert.That(wrong.Sum()).IsEqualTo(0);
+		await Assert.That(wrong).All(count => count == 0);
 
 		int CountWrong()
 		{
@@ -210,19 +237,6 @@ public sealed class KeyTests
 			}
 
 			return count;
-		}
-	}
-
-	private static string? CatchName(Action action)
-	{
-		try
-		{
-			action();
-			return null;
-		}
-		catch (Exception e)
-		{
-			return e is ObjectDisposedException { ObjectName: { } name } ? name : e.GetType().Name;
 		}
 	}
 

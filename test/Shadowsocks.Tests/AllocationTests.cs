@@ -34,7 +34,7 @@ public sealed class AllocationTests
 			}
 		});
 
-		await Assert.That(allocated).IsEqualTo(0);
+		await Assert.That(allocated).IsZero();
 	}
 
 	[Test]
@@ -54,14 +54,15 @@ public sealed class AllocationTests
 			Pass(responseEncoder, responseDecoder, true);
 		});
 
-		await Assert.That(allocated).IsEqualTo(0);
+		await Assert.That(allocated).IsZero();
 
 		void Pass(ShadowsocksUdpEncoder encoder, ShadowsocksUdpDecoder decoder, bool isResponse)
 		{
 			int length = encoder.Encode(Destination, Payload, packet);
-			_ = isResponse ? peers.Client.TryReadSessionId(packet.AsSpan(0, length), out _) : peers.Server.TryReadSessionId(packet.AsSpan(0, length), out _);
+			Memory<byte> encoded = packet.AsMemory(0, length);
+			_ = isResponse ? peers.Client.TryReadSessionId(encoded.Span, out _) : peers.Server.TryReadSessionId(encoded.Span, out _);
 
-			ShadowsocksError error = decoder.Decode(packet.AsMemory(0, length), out _, out _);
+			ShadowsocksError error = decoder.Decode(encoded, out _, out _);
 
 			if (error is not ShadowsocksError.None)
 			{
@@ -91,7 +92,7 @@ public sealed class AllocationTests
 			server.Input.AdvanceTo(Complete(reading).Buffer.End);
 		});
 
-		await Assert.That(allocated).IsEqualTo(0);
+		await Assert.That(allocated).IsZero();
 	}
 
 #if DEBUG
@@ -115,7 +116,7 @@ public sealed class AllocationTests
 			server.ReadExactly(buffer);
 		});
 
-		await Assert.That(allocated).IsEqualTo(0);
+		await Assert.That(allocated).IsZero();
 	}
 
 	// The least of several runs, as the JIT, a collection or a trimmed pool add to some of them.

@@ -53,7 +53,8 @@ public sealed class ServerTests
 
 		await Assert.That((await AcceptAsync(request), Decode(packet))).IsEqualTo((ShadowsocksError.None, ShadowsocksError.None));
 		server.UpdateUsers(CreateUsers(_alice, _bob));
-		await Assert.That(server.TryReadSessionId(packet, out UInt128 sameSessionId) && sameSessionId == sessionId).IsTrue();
+		await Assert.That(server.TryReadSessionId(packet, out UInt128 sameSessionId)).IsTrue();
+		await Assert.That(sameSessionId).IsEqualTo(sessionId);
 		await Assert.That((await AcceptAsync(request), Decode(packet))).IsEqualTo((ShadowsocksError.Replayed, ShadowsocksError.Replayed));
 		await Assert.That((await AcceptAsync(await ConnectAsync()), Decode(Encode()))).IsEqualTo((ShadowsocksError.None, ShadowsocksError.None));
 		server.UpdateUsers(CreateUsers(_bob));
@@ -99,7 +100,9 @@ public sealed class ServerTests
 		ShadowsocksServer server = new(identityKey, CreateUsers(_alice, _bob));
 		UInt128 header = new(0x0123_4567_89AB_CDEF, 1);
 
-		await Assert.That(server.TryReadSessionId(CreatePacket(_alice), out UInt128 alice) && server.TryReadSessionId(CreatePacket(_bob), out UInt128 bob) && alice != bob).IsTrue();
+		await Assert.That(server.TryReadSessionId(CreatePacket(_alice), out UInt128 alice)).IsTrue();
+		await Assert.That(server.TryReadSessionId(CreatePacket(_bob), out UInt128 bob)).IsTrue();
+		await Assert.That(alice).IsNotEqualTo(bob);
 		await Assert.That((ulong)alice).IsEqualTo(0x0123_4567_89AB_CDEFUL);
 		await Assert.That(server.TryReadSessionId(CreatePacket(_alice).AsSpan(1), out _)).IsFalse();
 

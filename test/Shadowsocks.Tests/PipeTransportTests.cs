@@ -19,7 +19,7 @@ public sealed class PipeTransportTests
 
 		Connection server = await AcceptAsync(new PipeTransport(new DuplexPipe(reader, new Pipe().Writer)), peers);
 
-		await Assert.That((await ReadToEndAsync(server)).AsSpan().SequenceEqual(data)).IsTrue();
+		await Assert.That(await ReadToEndAsync(server)).IsSequenceEqualTo(data);
 	}
 
 	[Test]
@@ -48,7 +48,7 @@ public sealed class PipeTransportTests
 		byte[] received = await ReadToEndAsync(await AcceptAsync(new PipeTransport(serverEnd), peers));
 		await writing;
 
-		await Assert.That(received.AsSpan().SequenceEqual(data)).IsTrue();
+		await Assert.That(received).IsSequenceEqualTo(data);
 	}
 
 	[Test]
@@ -89,7 +89,7 @@ public sealed class PipeTransportTests
 		client.CloseReading();
 		client.CloseWriting(new TimeoutException());
 
-		await Assert.That(async () => await read).ThrowsExactly<OperationCanceledException>();
+		await Assert.That(read.AsTask()).ThrowsExactly<OperationCanceledException>();
 		await Assert.That((await flush).IsCanceled).IsTrue();
 		await Assert.That((await serverEnd.Output.FlushAsync()).IsCompleted).IsTrue();
 		await Assert.That(async () => await serverEnd.Input.ReadAsync()).ThrowsExactly<TimeoutException>();
@@ -107,7 +107,7 @@ public sealed class PipeTransportTests
 		client.CloseWriting(null);
 		await flush;
 
-		await Assert.That(string.Join(", ", writer.Events)).IsEqualTo("canceled, completed");
+		await Assert.That(writer.Events).IsSequenceEqualTo(["canceled", "completed"]);
 	}
 
 	// Its flush ends on the thread that cancels it, before the cancellation returns.

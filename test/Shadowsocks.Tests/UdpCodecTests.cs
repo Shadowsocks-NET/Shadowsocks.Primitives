@@ -214,9 +214,10 @@ public sealed class UdpCodecTests
 		int headerLength = direction.Method == ShadowsocksMethod.Aead2022ChaCha20Poly1305 ? 24 + 16 + 16 : 16 + 16;
 		int minLength = !direction.Method.IsAead2022 ? direction.Method.KeySize + 16 : direction is { WithUsers: true, IsResponse: false } ? headerLength + 16 : headerLength;
 
-		await Assert.That(Enumerable.Range(0, packet.Length).Where(length => ShadowsocksUdpDecoder.TryReadSeparateHeader(direction.HeaderKey, packet.AsSpan(0, length), out _) != (direction.Method.IsAead2022 && length >= headerLength))).IsEmpty();
-		await Assert.That(Enumerable.Range(0, packet.Length).Where(length => Decode(decoder, packet.AsSpan(0, length)).Error != (length < minLength ? ShadowsocksError.Truncated : ShadowsocksError.AuthenticationFailed))).IsEmpty();
-		await Assert.That(Enumerable.Range(0, packet.Length).Where(i => Decode(decoder, [.. packet.AsSpan(0, i), (byte)(packet[i] ^ 1), .. packet.AsSpan(i + 1)]).Error is ShadowsocksError.None)).IsEmpty();
+		IEnumerable<int> indices = Enumerable.Range(0, packet.Length);
+		await Assert.That(indices).All(length => ShadowsocksUdpDecoder.TryReadSeparateHeader(direction.HeaderKey, packet.AsSpan(0, length), out _) == (direction.Method.IsAead2022 && length >= headerLength));
+		await Assert.That(indices).All(length => Decode(decoder, packet.AsSpan(0, length)).Error == (length < minLength ? ShadowsocksError.Truncated : ShadowsocksError.AuthenticationFailed));
+		await Assert.That(indices).All(i => Decode(decoder, [.. packet.AsSpan(0, i), (byte)(packet[i] ^ 1), .. packet.AsSpan(i + 1)]).Error is not ShadowsocksError.None);
 		await Assert.That(Decode(decoder, packet).Error).IsEqualTo(ShadowsocksError.None);
 	}
 

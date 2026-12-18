@@ -22,7 +22,7 @@ public sealed class AeadTests
 	public async Task MessagesAreEncryptedInPlaceAndInOrder(TcpVector vector)
 	{
 		using ShadowsocksKey key = vector.CreateKey();
-		byte[] salt = [.. TestHex.Parse(vector.Request).Take(key.Method.KeySize)];
+		ReadOnlySpan<byte> salt = TestHex.Parse(vector.Request).AsSpan(0, key.Method.KeySize);
 		using AeadEncryptor encryptor = key.CreateEncryptor(salt);
 		using AeadDecryptor decryptor = key.CreateDecryptor(salt);
 		using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -55,15 +55,16 @@ public sealed class AeadTests
 		encryptor.Encrypt([1, 2], first);
 		encryptor.Encrypt([3, 4], second);
 
-		await Assert.That(Decrypt(second)).IsEqualTo("False 0000FF");
-		await Assert.That(Decrypt(first)).IsEqualTo("True 0102FF");
-		await Assert.That(Decrypt(first)).IsEqualTo("False 0000FF");
-		await Assert.That(Decrypt(second)).IsEqualTo("True 0304FF");
+		await CheckDecryption(second, false, [0, 0, 0xFF]);
+		await CheckDecryption(first, true, [1, 2, 0xFF]);
+		await CheckDecryption(first, false, [0, 0, 0xFF]);
+		await CheckDecryption(second, true, [3, 4, 0xFF]);
 
-		string Decrypt(byte[] source)
+		async Task CheckDecryption(byte[] source, bool expectedSuccess, byte[] expected)
 		{
 			byte[] destination = [0xFF, 0xFF, 0xFF];
-			return $"{decryptor.TryDecrypt(source, destination)} {Convert.ToHexString(destination)}";
+			await Assert.That(decryptor.TryDecrypt(source, destination)).IsEqualTo(expectedSuccess);
+			await Assert.That(destination).IsSequenceEqualTo(expected);
 		}
 	}
 

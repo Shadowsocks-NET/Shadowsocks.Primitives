@@ -103,10 +103,11 @@ public sealed class SingBoxInteropTests(ShadowsocksMethod method, bool withUsers
 		ShadowsocksClient client = CreateClient();
 		using ShadowsocksUdpEncoder encoder = new(client);
 		using ShadowsocksUdpDecoder decoder = encoder.CreateResponseDecoder();
+		ShadowsocksAddress destination = new(target.LocalEndPoint!);
 
 		for (int i = 0; i < 3; ++i)
 		{
-			byte[] packet = Encode(encoder, new ShadowsocksAddress(target.LocalEndPoint!), i);
+			ReadOnlyMemory<byte> packet = Encode(encoder, destination, i);
 			await udp.SendToAsync(packet, singBox.UdpEndPoint, cancellationToken);
 			(Memory<byte> received, EndPoint peer) = await ReceiveAsync(target, cancellationToken);
 			await AssertPayloadAsync(received, i);
@@ -115,7 +116,7 @@ public sealed class SingBoxInteropTests(ShadowsocksMethod method, bool withUsers
 			(Memory<byte> response, _) = await ReceiveAsync(udp, cancellationToken);
 			await Assert.That(client.TryReadSessionId(response.Span, out _)).IsEqualTo(method.IsAead2022);
 			await Assert.That(decoder.Decode(response, out ShadowsocksAddress source, out Memory<byte> payload)).IsEqualTo(ShadowsocksError.None);
-			await Assert.That(source).IsEqualTo(new ShadowsocksAddress(target.LocalEndPoint!));
+			await Assert.That(source).IsEqualTo(destination);
 			await AssertPayloadAsync(payload, i);
 		}
 	}
@@ -130,20 +131,27 @@ public sealed class SingBoxInteropTests(ShadowsocksMethod method, bool withUsers
 		using ShadowsocksUdpDecoder decoder = new(server);
 		ShadowsocksUdpEncoder? encoder = null;
 
-		for (int i = 0; i < 3; ++i)
+		try
 		{
-			await udp.SendToAsync(Data.AsMemory(i, PayloadLength), singBox.UdpEndPoint, cancellationToken);
-			(Memory<byte> request, EndPoint peer) = await ReceiveAsync(listener, cancellationToken);
-			await Assert.That(server.TryReadSessionId(request.Span, out _)).IsEqualTo(method.IsAead2022);
-			await Assert.That(decoder.Decode(request, out ShadowsocksAddress destination, out Memory<byte> payload)).IsEqualTo(ShadowsocksError.None);
-			await Assert.That(destination).IsEqualTo(ForwardedTo);
-			await Assert.That(decoder.User).IsEqualTo(withUsers ? TestPeers.User : null);
-			await AssertPayloadAsync(payload, i);
+			for (int i = 0; i < 3; ++i)
+			{
+				await udp.SendToAsync(Data.AsMemory(i, PayloadLength), singBox.UdpEndPoint, cancellationToken);
+				(Memory<byte> request, EndPoint peer) = await ReceiveAsync(listener, cancellationToken);
+				await Assert.That(server.TryReadSessionId(request.Span, out _)).IsEqualTo(method.IsAead2022);
+				await Assert.That(decoder.Decode(request, out ShadowsocksAddress destination, out Memory<byte> payload)).IsEqualTo(ShadowsocksError.None);
+				await Assert.That(destination).IsEqualTo(ForwardedTo);
+				await Assert.That(decoder.User).IsEqualTo(withUsers ? TestPeers.User : null);
+				await AssertPayloadAsync(payload, i);
 
-			encoder ??= decoder.CreateResponseEncoder();
-			await listener.SendToAsync(Encode(encoder, ForwardedTo, i), peer, cancellationToken);
-			(Memory<byte> received, _) = await ReceiveAsync(udp, cancellationToken);
-			await AssertPayloadAsync(received, i);
+				encoder ??= decoder.CreateResponseEncoder();
+				await listener.SendToAsync(Encode(encoder, ForwardedTo, i), peer, cancellationToken);
+				(Memory<byte> received, _) = await ReceiveAsync(udp, cancellationToken);
+				await AssertPayloadAsync(received, i);
+			}
+		}
+		finally
+		{
+			encoder?.Dispose();
 		}
 	}
 
@@ -166,12 +174,12 @@ public sealed class SingBoxInteropTests(ShadowsocksMethod method, bool withUsers
 	private static async Task AssertExchangesAsync(Stream input, Stream output, Task<Stream> accepting, CancellationToken cancellationToken)
 	{
 		// sing-box may wait for data before it sends its request.
-		Task writing = output.WriteAsync(Data, cancellationToken).AsTask();
+		ValueTask writing = output.WriteAsync(Data, cancellationToken);
 		await using Stream accepted = await accepting;
 		await AssertReceivesAsync(accepted, cancellationToken);
 		await writing;
 
-		writing = accepted.WriteAsync(Data, cancellationToken).AsTask();
+		writing = accepted.WriteAsync(Data, cancellationToken);
 		await AssertReceivesAsync(input, cancellationToken);
 		await writing;
 	}
@@ -180,18 +188,18 @@ public sealed class SingBoxInteropTests(ShadowsocksMethod method, bool withUsers
 	{
 		byte[] received = new byte[Data.Length];
 		await stream.ReadExactlyAsync(received, cancellationToken);
-		await Assert.That(received.AsSpan().SequenceEqual(Data)).IsTrue();
+		await Assert.That(received).IsSequenceEqualTo(Data);
 	}
 
 	private static async Task AssertPayloadAsync(ReadOnlyMemory<byte> payload, int start)
 	{
-		await Assert.That(payload.Span.SequenceEqual(Data.AsSpan(start, PayloadLength))).IsTrue();
+		await Assert.That(payload).IsSequenceEqualTo(new ArraySegment<byte>(Data, start, PayloadLength));
 	}
 
-	private static byte[] Encode(ShadowsocksUdpEncoder encoder, ShadowsocksAddress address, int start)
+	private static ReadOnlyMemory<byte> Encode(ShadowsocksUdpEncoder encoder, ShadowsocksAddress address, int start)
 	{
 		byte[] packet = new byte[encoder.GetMaxEncodedLength(address, PayloadLength)];
-		return packet.AsSpan(0, encoder.Encode(address, Data.AsSpan(start, PayloadLength), packet)).ToArray();
+		return packet.AsMemory(0, encoder.Encode(address, Data.AsSpan(start, PayloadLength), packet));
 	}
 
 	private static Socket BindUdp()

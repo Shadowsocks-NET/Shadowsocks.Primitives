@@ -28,7 +28,7 @@ public sealed class StreamTests
 		await client.CopyToAsync(received);
 		await Task.WhenAll(echoing, sending);
 
-		await Assert.That(received.ToArray().SequenceEqual(sent)).IsTrue();
+		await Assert.That(received.GetBuffer().AsMemory(0, (int)received.Length)).IsSequenceEqualTo(sent);
 		await Assert.That((client.Destination, client.User)).IsEqualTo((Destination, null));
 		await Assert.That((server.Destination, server.User)).IsEqualTo((Destination, peers.Server.HasUsers ? TestPeers.User : null));
 
@@ -56,9 +56,10 @@ public sealed class StreamTests
 		await Assert.That(await Task.Run(() => server.EndRead(reading))).IsEqualTo(2);
 		await Assert.That(await Task.Run(() => server.Read(received, 3, 1))).IsEqualTo(1);
 		await Assert.That(await client.ReadAsync(received, 4, 1, CancellationToken.None)).IsEqualTo(1);
-		await Assert.That(Convert.ToHexString(received)).IsEqualTo("0002030405");
+		await Assert.That(received).IsSequenceEqualTo((byte[])[0, 2, 3, 4, 5]);
 		await client.DisposeAsync();
-		await Assert.That((client.CanRead, client.CanWrite)).IsEqualTo((false, false));
+		await Assert.That(client.CanRead).IsFalse();
+		await Assert.That(client.CanWrite).IsFalse();
 	}
 
 	[Test]
@@ -117,8 +118,8 @@ public sealed class StreamTests
 		Task writing = client.WriteAsync(new byte[1]).AsTask();
 		await (isAsync ? client.DisposeAsync().AsTask() : Task.Run(client.Dispose));
 
-		await Assert.That(async () => await reading).ThrowsExactly<ObjectDisposedException>();
-		await Assert.That(async () => await writing).ThrowsExactly<ObjectDisposedException>();
+		await Assert.That(reading).ThrowsExactly<ObjectDisposedException>();
+		await Assert.That(writing).ThrowsExactly<ObjectDisposedException>();
 		wire.IsBlocked = false;
 		await Assert.That(async () => await client.ReadAsync(new byte[1])).ThrowsExactly<ObjectDisposedException>().WithMessageContaining(nameof(ShadowsocksStream));
 		await Assert.That(async () => await client.WriteAsync(new byte[1])).ThrowsExactly<ObjectDisposedException>();

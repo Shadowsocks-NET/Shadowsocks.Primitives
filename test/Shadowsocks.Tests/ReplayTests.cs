@@ -74,10 +74,16 @@ public sealed class ReplayTests
 	{
 		TestClock clock = new();
 		SaltFilter filter = new(clock);
-		byte[][] salts = [.. Enumerable.Range(0, length).Select(i => (byte[])[.. new byte[i], 1, .. new byte[length - i - 1]])];
+		byte[][] salts = new byte[length][];
+
+		for (int i = 0; i < length; ++i)
+		{
+			salts[i] = new byte[length];
+			salts[i][i] = 1;
+		}
 
 		await Assert.That(salts.Count(salt => filter.TryAdd(salt, clock.UnixSeconds))).IsEqualTo(length);
-		await Assert.That(salts.Count(salt => filter.TryAdd(salt, clock.UnixSeconds))).IsEqualTo(0);
+		await Assert.That(salts.Count(salt => filter.TryAdd(salt, clock.UnixSeconds))).IsZero();
 	}
 
 	[Test]

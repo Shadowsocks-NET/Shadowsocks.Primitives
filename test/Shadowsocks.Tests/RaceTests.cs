@@ -40,7 +40,7 @@ public sealed class RaceTests
 		});
 
 		await Task.WhenAll(Task.Factory.StartNew(Run, TaskCreationOptions.LongRunning), Task.Factory.StartNew(Run, TaskCreationOptions.LongRunning));
-		await Assert.That(wrongRounds).IsEqualTo(0);
+		await Assert.That(wrongRounds).IsZero();
 
 		void Run()
 		{

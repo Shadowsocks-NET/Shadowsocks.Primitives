@@ -32,7 +32,7 @@ public sealed class PipeTests
 		using MemoryStream received = new();
 		await client.Input.CopyToAsync(received);
 
-		await Assert.That(received.ToArray().SequenceEqual(sent)).IsTrue();
+		await Assert.That(received.GetBuffer().AsMemory(0, (int)received.Length)).IsSequenceEqualTo(sent);
 		await Assert.That((client.Destination, client.User)).IsEqualTo((Target, null));
 		await Assert.That((server.Destination, server.User)).IsEqualTo((Target, peers.Server.HasUsers ? TestPeers.User : null));
 	}
@@ -109,8 +109,9 @@ public sealed class PipeTests
 		Task<ReadResult> reading = client.Input.ReadAsync().AsTask();
 		client.Input.CancelPendingRead();
 
-		await Assert.That((await reading).IsCanceled).IsTrue();
-		client.Input.AdvanceTo((await reading).Buffer.End);
+		ReadResult result = await reading;
+		await Assert.That(result.IsCanceled).IsTrue();
+		client.Input.AdvanceTo(result.Buffer.End);
 		await server.Output.WriteAsync("1"u8.ToArray());
 		await Assert.That(await ReceiveAsync(client.Input, 1)).IsEqualTo("1");
 	}
@@ -185,7 +186,7 @@ public sealed class PipeTests
 			await client.DisposeAsync();
 		}
 
-		await Assert.That(async () => await completing).ThrowsExactly<IOException>();
+		await Assert.That(completing).ThrowsExactly<IOException>();
 		await client.DisposeAsync();
 
 		// Not again what the canceled flush did not finish.
@@ -202,7 +203,7 @@ public sealed class PipeTests
 		Task<FlushResult> flushing = client.Output.WriteAsync(new byte[1000], cancellation.Token).AsTask();
 		await cancellation.CancelAsync();
 
-		await Assert.That(async () => await flushing).Throws<OperationCanceledException>();
+		await Assert.That(flushing).Throws<OperationCanceledException>();
 		await Assert.That(async () => await client.Output.WriteAsync(new byte[1])).ThrowsExactly<IOException>();
 		await CompleteAsync(client.Output, isAsync);
 		await Assert.That(async () => await far.Input.CopyToAsync(Stream.Null)).ThrowsExactly<IOException>();
@@ -246,7 +247,7 @@ public sealed class PipeTests
 		client.Output.Write("1"u8);
 		await CompleteAsync(client.Output, isAsync, new TimeoutException());
 
-		await Assert.That(async () => await reading).ThrowsExactly<TimeoutException>();
+		await Assert.That(reading).ThrowsExactly<TimeoutException>();
 	}
 
 	[Test]
@@ -271,7 +272,7 @@ public sealed class PipeTests
 		await client.DisposeAsync();
 		await client.DisposeAsync();
 
-		await Assert.That(async () => await reading).Throws<OperationCanceledException>();
+		await Assert.That(reading).Throws<OperationCanceledException>();
 		await Assert.That((await flushing).IsCanceled).IsTrue();
 		await Assert.That(async () => await client.Input.ReadAsync()).ThrowsExactly<ObjectDisposedException>().WithMessageContaining(nameof(ShadowsocksPipe));
 
@@ -347,10 +348,10 @@ public sealed class PipeTests
 		using CancellationTokenSource cancellation = new();
 		Task<ShadowsocksPipe> connecting = Peers.Client.ConnectAsync(near, Target, new byte[1000], cancellation.Token).AsTask();
 		await cancellation.CancelAsync();
-		await Assert.That(async () => await connecting).Throws<OperationCanceledException>();
+		await Assert.That(connecting).Throws<OperationCanceledException>();
 		Task<ShadowsocksPipe> flushing = Peers.Client.ConnectAsync(near, Target, new byte[1000]).AsTask();
 		near.Output.CancelPendingFlush();
-		await Assert.That(async () => await flushing).Throws<OperationCanceledException>();
+		await Assert.That(flushing).Throws<OperationCanceledException>();
 
 		// Nobody reads.
 		await far.Input.CompleteAsync();

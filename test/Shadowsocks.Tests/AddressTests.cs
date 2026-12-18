@@ -23,7 +23,7 @@ public sealed class AddressTests
 		byte[] destination = new byte[address.EncodedLength];
 
 		await Assert.That(address.Encode(destination)).IsEqualTo(destination.Length);
-		await Assert.That(Convert.ToHexString(destination)).IsEqualTo(Convert.ToHexString(TestHex.Parse(encoded)));
+		await Assert.That(destination).IsSequenceEqualTo(TestHex.Parse(encoded));
 		await Assert.That(address.ToString()).IsEqualTo(text);
 		await Assert.That(new ShadowsocksAddress(new DnsEndPoint(host, 80))).IsEqualTo(address);
 		await Assert.That(new ShadowsocksAddress(address.ToEndPoint())).IsEqualTo(address);
@@ -35,7 +35,7 @@ public sealed class AddressTests
 	{
 		await Assert.That(new ShadowsocksAddress(new string('a', 255), 80).EncodedLength).IsEqualTo(ShadowsocksAddress.MaxEncodedLength);
 
-		foreach (string host in (string[])["", "[::1]", "fe80::1%3", new string('a', 256), string.Concat(Enumerable.Repeat("ü", 128))])
+		foreach (string host in (string[])["", "[::1]", "fe80::1%3", new string('a', 256), new string('ü', 128)])
 		{
 			await Assert.That(() => new ShadowsocksAddress(host, 80)).Throws<ArgumentException>().WithParameterName("host");
 		}
@@ -61,7 +61,7 @@ public sealed class AddressTests
 		_ = ShadowsocksAddress.Decode(buffer.AsMemory(4), out ShadowsocksAddress address, out _);
 
 		await Assert.That(address.Encode(buffer.AsSpan(4 + shift))).IsEqualTo(encoded.Length);
-		await Assert.That(Convert.ToHexString(buffer, 4 + shift, encoded.Length)).IsEqualTo(Convert.ToHexString(encoded));
+		await Assert.That(buffer.AsMemory(4 + shift, encoded.Length)).IsSequenceEqualTo(encoded);
 	}
 
 	[Test]
@@ -77,7 +77,7 @@ public sealed class AddressTests
 		for (int i = 0; i < source.Length - 1; ++i)
 		{
 			await Assert.That(ShadowsocksAddress.Decode(source.AsMemory(0, i), out ShadowsocksAddress partial, out int none)).IsEqualTo(OperationStatus.NeedMoreData);
-			await Assert.That((partial, none)).IsEqualTo(default);
+			await Assert.That((partial, none)).IsDefault();
 		}
 
 		await Assert.That(ShadowsocksAddress.Decode(source, out ShadowsocksAddress address, out int consumed)).IsEqualTo(OperationStatus.Done);
@@ -103,7 +103,7 @@ public sealed class AddressTests
 
 		await Assert.That(address).IsNotEqualTo(new ShadowsocksAddress("abcd", 81));
 		await Assert.That(address).IsNotEqualTo(new ShadowsocksAddress("97.98.99.100", 80)); // The same bytes.
-		await Assert.That(new ShadowsocksAddress("0.0.0.0", 0)).IsEqualTo(default);
+		await Assert.That(new ShadowsocksAddress("0.0.0.0", 0)).IsDefault();
 	}
 
 	[Test]
@@ -117,9 +117,11 @@ public sealed class AddressTests
 		socketAddress.Buffer.Span.Slice(2).Fill(0xFF);
 
 		await Assert.That(address.TryCopyTo(socketAddress)).IsTrue();
-		await Assert.That(socketAddress.ToString()).IsEqualTo(new IPEndPoint(IPAddress.Parse(written), 443).Serialize().ToString());
+		IPAddress ip = IPAddress.Parse(written);
+		SocketAddress expected = new IPEndPoint(ip, 443).Serialize();
+		await Assert.That(socketAddress.Buffer.Slice(0, socketAddress.Size)).IsSequenceEqualTo(expected.Buffer.Slice(0, expected.Size).ToArray());
 		await Assert.That(new ShadowsocksAddress(socketAddress)).IsEqualTo(address);
-		await Assert.That(new ShadowsocksAddress(IPAddress.Parse(written), 443)).IsEqualTo(address);
+		await Assert.That(new ShadowsocksAddress(ip, 443)).IsEqualTo(address);
 	}
 
 	[Test]

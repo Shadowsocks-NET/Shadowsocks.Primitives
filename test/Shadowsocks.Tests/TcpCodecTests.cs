@@ -57,8 +57,9 @@ public sealed class TcpCodecTests
 
 		await Assert.That(accepted.Destination.ToString()).IsEqualTo("example.com:443");
 		await Assert.That(accepted.User).IsEqualTo(peers.Client.Key.IdentityKeys is [] ? null : TestPeers.User);
-		await Assert.That(requestData.AsSpan().SequenceEqual([.. data, .. data])).IsTrue();
-		await Assert.That(responseData.AsSpan().SequenceEqual([.. data, .. data])).IsTrue();
+		byte[] expected = [.. data, .. data];
+		await Assert.That(requestData).IsSequenceEqualTo(expected);
+		await Assert.That(responseData).IsSequenceEqualTo(expected);
 	}
 
 	[Test]
@@ -73,16 +74,19 @@ public sealed class TcpCodecTests
 		byte[] requestData = DecodeAll(accepted, requestStart);
 		using ShadowsocksTcpEncoder response = accepted.CreateResponseEncoder();
 
-		await Assert.That(requestData.Length).IsEqualTo(0);
+		await Assert.That(requestData).IsEmpty();
 		await Assert.That(accepted.Destination).IsNotNull();
-		await Assert.That(Encode(request, []).Length).IsEqualTo(0);
-		await Assert.That(Encode(response, []).Length).IsEqualTo(0);
+		await Assert.That(Encode(request, [])).IsEmpty();
+		await Assert.That(Encode(response, [])).IsEmpty();
 		byte[] responseStart = Encode(response, [1]);
-		await Assert.That(responseStart.Length).IsPositive();
+		await Assert.That(responseStart).IsNotEmpty();
 
 		// The same salt would give both directions the same subkey and nonces.
-		await Assert.That(saltLength is 0 || Convert.ToHexString(responseStart, 0, saltLength) != requestSalt).IsTrue();
-		await Assert.That(Encode(response, []).Length).IsEqualTo(0);
+		if (saltLength > 0)
+		{
+			await Assert.That(Convert.ToHexString(responseStart, 0, saltLength)).IsNotEqualTo(requestSalt);
+		}
+		await Assert.That(Encode(response, [])).IsEmpty();
 	}
 
 	[Test]
@@ -107,7 +111,7 @@ public sealed class TcpCodecTests
 		}
 
 		using ShadowsocksTcpDecoder decoder = new(peers.Server);
-		await Assert.That(DecodeAll(decoder, [.. encoded]).AsSpan().SequenceEqual(data)).IsTrue();
+		await Assert.That(DecodeAll(decoder, [.. encoded])).IsSequenceEqualTo(data);
 
 		(OperationStatus Status, int Consumed, int Written) EncodeRest(int destinationLength)
 		{
@@ -149,9 +153,11 @@ public sealed class TcpCodecTests
 		}
 
 		await Assert.That(wrong).IsEmpty();
-		await Assert.That(paddings.Min()).IsGreaterThanOrEqualTo(shortest);
-		await Assert.That(paddings.Max()).IsLessThanOrEqualTo(longest);
-		await Assert.That(paddings.Distinct().Count() > 1).IsEqualTo(shortest < longest);
+		int minPadding = paddings.Min();
+		int maxPadding = paddings.Max();
+		await Assert.That(minPadding).IsGreaterThanOrEqualTo(shortest);
+		await Assert.That(maxPadding).IsLessThanOrEqualTo(longest);
+		await Assert.That(minPadding < maxPadding).IsEqualTo(shortest < longest);
 	}
 
 	[Test]
@@ -203,7 +209,8 @@ public sealed class TcpCodecTests
 		}
 
 		// Without chunks, the stream may end anywhere behind the address.
-		await Assert.That(string.Join(", ", ends)).IsEqualTo(method == ShadowsocksMethod.None ? "7, 8, 9" : $"{first.Length}, {request.Length}");
+		int[] expectedEnds = method == ShadowsocksMethod.None ? [7, 8, 9] : [first.Length, request.Length];
+		await Assert.That(ends).IsSequenceEqualTo(expectedEnds);
 	}
 
 	[Test]
