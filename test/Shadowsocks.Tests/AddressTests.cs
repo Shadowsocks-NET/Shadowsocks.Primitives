@@ -114,12 +114,13 @@ public sealed class AddressTests
 	{
 		ShadowsocksAddress address = new(host, 443);
 		SocketAddress socketAddress = new(family, 128);
+		byte[] header = socketAddress.Buffer.Slice(0, 2).ToArray();
 		socketAddress.Buffer.Span.Slice(2).Fill(0xFF);
 
 		await Assert.That(address.TryCopyTo(socketAddress)).IsTrue();
 		IPAddress ip = IPAddress.Parse(written);
 		SocketAddress expected = new IPEndPoint(ip, 443).Serialize();
-		await Assert.That(socketAddress.Buffer.Slice(0, socketAddress.Size)).IsSequenceEqualTo(expected.Buffer.Slice(0, expected.Size).ToArray());
+		await Assert.That(socketAddress.Buffer.Slice(0, socketAddress.Size)).IsSequenceEqualTo([.. header, .. expected.Buffer.Span.Slice(2, expected.Size - 2)]);
 		await Assert.That(new ShadowsocksAddress(socketAddress)).IsEqualTo(address);
 		await Assert.That(new ShadowsocksAddress(ip, 443)).IsEqualTo(address);
 	}
