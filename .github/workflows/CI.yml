@@ -28,6 +28,7 @@ defaults:
 
 jobs:
   check_format:
+    if: &run_ci ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'renovate/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,6 +45,7 @@ jobs:
         run: dotnet format --no-restore -v diag --verify-no-changes
 
   test:
+    if: *run_ci
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -73,6 +75,7 @@ jobs:
         run: artifacts/publish/aot/Shadowsocks.Tests --minimum-expected-tests 1
 
   debug:
+    if: *run_ci
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
